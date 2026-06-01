@@ -182,6 +182,8 @@ function ClerkProviderWithRoutes() {
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
       signUpUrl={`${basePath}/sign-up`}
+      afterSignInUrl={`${basePath}/campaigns`}
+      afterSignUpUrl={`${basePath}/campaigns`}
       localization={{
         signIn: {
           start: {
