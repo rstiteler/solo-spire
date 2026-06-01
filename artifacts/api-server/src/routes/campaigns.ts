@@ -54,7 +54,7 @@ router.post("/campaigns", async (req, res) => {
     res.status(201).json(campaign);
   } catch (err) {
     req.log.error({ err }, "Failed to create campaign");
-    res.status(500).json({ error: "Failed to create campaign" });
+    res.status(500).json({ error: "Failed to create campaign", detail: err instanceof Error ? err.message : String(err) });
   }
 });
 
