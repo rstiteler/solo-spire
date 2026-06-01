@@ -8,6 +8,7 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { pool } from "@workspace/db";
 
 const app: Express = express();
 
@@ -36,6 +37,23 @@ app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 app.use(cors({ credentials: true, origin: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Health checks registered BEFORE Clerk middleware so they're always accessible
+app.get("/api/healthz", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.get("/api/healthz/db", async (_req, res) => {
+  try {
+    const result = await pool.query("SELECT 1 AS ok");
+    res.json({ status: "ok", row: result.rows[0] });
+  } catch (err) {
+    res.status(500).json({
+      status: "error",
+      detail: err instanceof Error ? err.message : String(err),
+    });
+  }
+});
 
 app.use(clerkMiddleware());
 
