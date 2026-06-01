@@ -7,6 +7,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://solo-spire.onrender.com/api/:path*"
+    },
+    {
+      "source": "/__clerk/:path*",
+      "destination": "https://clerk.solospiresadventures.com/:path*"
     }
   ]
 }
