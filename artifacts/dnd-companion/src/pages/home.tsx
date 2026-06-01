@@ -9,7 +9,7 @@ import { useClerk, useUser } from "@clerk/react";
 
 export default function Home() {
   const [, setLocation] = useLocation();
-  const { data: campaigns, isLoading } = useListCampaigns();
+  const { data: campaigns, isLoading, error } = useListCampaigns();
   const deleteCampaign = useDeleteCampaign();
   const { signOut } = useClerk();
   const { user } = useUser();
@@ -61,6 +61,16 @@ export default function Home() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        ) : error ? (
+          <div className="text-center py-20 border border-dashed border-destructive/40 rounded-lg bg-destructive/5">
+            <BookOpen className="w-12 h-12 text-destructive mx-auto mb-4 opacity-50" />
+            <h3 className="text-xl font-serif text-destructive mb-2">Failed to load campaigns</h3>
+            <p className="text-sm text-muted-foreground mb-2">Could not connect to the server.</p>
+            <p className="text-xs text-muted-foreground/70 font-mono mb-6">{error instanceof Error ? error.message : String(error)}</p>
+            <Button variant="outline" className="border-destructive/50 text-destructive hover:bg-destructive hover:text-white" onClick={() => window.location.reload()}>
+              Retry
+            </Button>
           </div>
         ) : campaigns?.length === 0 ? (
           <div className="text-center py-20 border border-dashed border-border rounded-lg bg-card/20">
