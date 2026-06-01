@@ -2,5 +2,11 @@
   "buildCommand": "pnpm install --frozen-lockfile && pnpm --filter @workspace/dnd-companion run build",
   "outputDirectory": "artifacts/dnd-companion/dist/public",
   "framework": null,
-  "installCommand": "pnpm install --frozen-lockfile"
+  "installCommand": "pnpm install --frozen-lockfile",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://solo-spire.onrender.com/api/:path*"
+    }
+  ]
 }
