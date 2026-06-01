@@ -550,106 +550,130 @@ export default function CampaignNew() {
       const gearItems = selectedClass?.startingGear[form.gearPackageIndex]?.items ?? [];
       const initialAC = calcInitialAC(finalStats.dexterity, gearItems, form.class, form.selectedSubclass, finalStats.constitution, finalStats.wisdom);
 
-      const campaign = await createCampaign.mutateAsync({ data: { name: form.campaignName || "The Unnamed Quest" } });
+      const campaignOrNull = await createCampaign.mutateAsync({ data: { name: form.campaignName || "The Unnamed Quest" } }).catch((err: unknown) => {
+        console.error("[campaign-new] createCampaign failed:", err);
+        const msg = err instanceof Error ? err.message : String(err);
+        toast({ title: "Failed to create campaign", description: `Step 1 (create): ${msg}`, variant: "destructive" });
+        return null;
+      });
+      if (!campaignOrNull) return;
+      const campaign = campaignOrNull;
 
       const knownSpells = [...form.selectedCantrips, ...form.selectedSpells];
 
-      await updateCharacter.mutateAsync({
-        campaignId: campaign.id,
-        data: {
-          name: form.characterName || "The Nameless One",
-          race: form.race || "Human",
-          class: form.class || "Fighter",
-          background: form.background,
-          alignment: form.alignment,
-          backstory: form.backstory || null,
-          strength: finalStats.strength,
-          dexterity: finalStats.dexterity,
-          constitution: finalStats.constitution,
-          intelligence: finalStats.intelligence,
-          wisdom: finalStats.wisdom,
-          charisma: finalStats.charisma,
-          level: 1,
-          xp: 0,
-          hp: (selectedClass?.hitDie ?? 10) + mod(finalStats.constitution),
-          maxHp: (selectedClass?.hitDie ?? 10) + mod(finalStats.constitution),
-          ac: initialAC,
-          speed: 30,
-          proficiencyBonus: 2,
-          tempHp: 0,
-          skillProficiencies: [...new Set([...form.selectedSkills, ...(BACKGROUND_PROFICIENCIES[form.background] ?? [])])],
-          savingThrowProficiencies: selectedClass?.savingThrows ?? [],
-          knownSpells,
-          spellSlots: selectedClass?.spellSlots ?? undefined,
-          spellSlotsUsed: selectedClass?.spellSlots ? Object.fromEntries(Object.keys(selectedClass.spellSlots).map(k => [k, 0])) : undefined,
-          subclass: form.selectedSubclass || null,
-          features: form.selectedSubclass ? [form.selectedSubclass] : [],
-          classResources: (() => {
-            const charClass = form.class || "Fighter";
-            const subclass = form.selectedSubclass || null;
-            const chaMod = Math.floor(((finalStats.charisma ?? 10) - 10) / 2);
-            const sub = (subclass ?? "").toLowerCase();
-            const level = 1;
-            type CR = { id: string; name: string; current: number; max: number; rechargeOn: string };
-            const r: CR[] = [];
-            switch (charClass) {
-              case "Barbarian":
-                r.push({ id: "rage", name: "Rage", current: 2, max: 2, rechargeOn: "long" });
-                break;
-              case "Bard": {
-                const biMax = Math.max(1, chaMod);
-                r.push({ id: "bardic_inspiration", name: "Bardic Inspiration", current: biMax, max: biMax, rechargeOn: "long" });
-                break;
+      try {
+        await updateCharacter.mutateAsync({
+          campaignId: campaign.id,
+          data: {
+            name: form.characterName || "The Nameless One",
+            race: form.race || "Human",
+            class: form.class || "Fighter",
+            background: form.background,
+            alignment: form.alignment,
+            backstory: form.backstory || null,
+            strength: finalStats.strength,
+            dexterity: finalStats.dexterity,
+            constitution: finalStats.constitution,
+            intelligence: finalStats.intelligence,
+            wisdom: finalStats.wisdom,
+            charisma: finalStats.charisma,
+            level: 1,
+            xp: 0,
+            hp: (selectedClass?.hitDie ?? 10) + mod(finalStats.constitution),
+            maxHp: (selectedClass?.hitDie ?? 10) + mod(finalStats.constitution),
+            ac: initialAC,
+            speed: 30,
+            proficiencyBonus: 2,
+            tempHp: 0,
+            skillProficiencies: [...new Set([...form.selectedSkills, ...(BACKGROUND_PROFICIENCIES[form.background] ?? [])])],
+            savingThrowProficiencies: selectedClass?.savingThrows ?? [],
+            knownSpells,
+            spellSlots: selectedClass?.spellSlots ?? undefined,
+            spellSlotsUsed: selectedClass?.spellSlots ? Object.fromEntries(Object.keys(selectedClass.spellSlots).map(k => [k, 0])) : undefined,
+            subclass: form.selectedSubclass || null,
+            features: form.selectedSubclass ? [form.selectedSubclass] : [],
+            conditions: [],
+            classResources: (() => {
+              const charClass = form.class || "Fighter";
+              const subclass = form.selectedSubclass || null;
+              const chaMod = Math.floor(((finalStats.charisma ?? 10) - 10) / 2);
+              const sub = (subclass ?? "").toLowerCase();
+              const level = 1;
+              type CR = { id: string; name: string; current: number; max: number; rechargeOn: string };
+              const r: CR[] = [];
+              switch (charClass) {
+                case "Barbarian":
+                  r.push({ id: "rage", name: "Rage", current: 2, max: 2, rechargeOn: "long" });
+                  break;
+                case "Bard": {
+                  const biMax = Math.max(1, chaMod);
+                  r.push({ id: "bardic_inspiration", name: "Bardic Inspiration", current: biMax, max: biMax, rechargeOn: "long" });
+                  break;
+                }
+                case "Cleric":
+                  r.push({ id: "channel_divinity", name: "Channel Divinity", current: 1, max: 1, rechargeOn: "short" });
+                  break;
+                case "Druid":
+                  r.push({ id: "wild_shape", name: "Wild Shape", current: 2, max: 2, rechargeOn: "short" });
+                  break;
+                case "Fighter":
+                  r.push({ id: "second_wind", name: "Second Wind", current: 1, max: 1, rechargeOn: "short" });
+                  r.push({ id: "action_surge", name: "Action Surge", current: 1, max: 1, rechargeOn: "short" });
+                  if (sub.includes("battle master"))
+                    r.push({ id: "superiority_dice", name: "Superiority Dice", current: 4, max: 4, rechargeOn: "short" });
+                  break;
+                case "Monk":
+                  r.push({ id: "ki_points", name: "Ki Points", current: level, max: level, rechargeOn: "short" });
+                  break;
+                case "Paladin": {
+                  r.push({ id: "lay_on_hands", name: "Lay on Hands", current: 5, max: 5, rechargeOn: "long" });
+                  const dsMax = Math.max(1, 1 + chaMod);
+                  r.push({ id: "divine_sense", name: "Divine Sense", current: dsMax, max: dsMax, rechargeOn: "long" });
+                  break;
+                }
+                case "Wizard":
+                  r.push({ id: "arcane_recovery", name: "Arcane Recovery", current: 1, max: 1, rechargeOn: "long" });
+                  break;
               }
-              case "Cleric":
-                r.push({ id: "channel_divinity", name: "Channel Divinity", current: 1, max: 1, rechargeOn: "short" });
-                break;
-              case "Druid":
-                r.push({ id: "wild_shape", name: "Wild Shape", current: 2, max: 2, rechargeOn: "short" });
-                break;
-              case "Fighter":
-                r.push({ id: "second_wind", name: "Second Wind", current: 1, max: 1, rechargeOn: "short" });
-                r.push({ id: "action_surge", name: "Action Surge", current: 1, max: 1, rechargeOn: "short" });
-                if (sub.includes("battle master"))
-                  r.push({ id: "superiority_dice", name: "Superiority Dice", current: 4, max: 4, rechargeOn: "short" });
-                break;
-              case "Monk":
-                r.push({ id: "ki_points", name: "Ki Points", current: level, max: level, rechargeOn: "short" });
-                break;
-              case "Paladin": {
-                r.push({ id: "lay_on_hands", name: "Lay on Hands", current: 5, max: 5, rechargeOn: "long" });
-                const dsMax = Math.max(1, 1 + chaMod);
-                r.push({ id: "divine_sense", name: "Divine Sense", current: dsMax, max: dsMax, rechargeOn: "long" });
-                break;
-              }
-              case "Wizard":
-                r.push({ id: "arcane_recovery", name: "Arcane Recovery", current: 1, max: 1, rechargeOn: "long" });
-                break;
-            }
-            return r;
-          })(),
-        },
-      });
+              return r;
+            })(),
+          },
+        });
+      } catch (err) {
+        console.error("[campaign-new] updateCharacter failed:", err);
+        const msg = err instanceof Error ? err.message : String(err);
+        toast({ title: "Failed to create campaign", description: `Step 2 (character): ${msg}`, variant: "destructive" });
+        return;
+      }
 
       // Add all starting gear items
       for (const item of gearItems) {
-        await addItem.mutateAsync({
-          campaignId: campaign.id,
-          data: {
-            name: item.name,
-            itemType: item.itemType,
-            quantity: item.quantity ?? 1,
-            isEquipped: item.isEquipped ?? false,
-            description: item.description ?? null,
-            itemProperties: item.itemProperties ?? null,
-          },
-        });
+        try {
+          await addItem.mutateAsync({
+            campaignId: campaign.id,
+            data: {
+              name: item.name,
+              itemType: item.itemType,
+              quantity: item.quantity ?? 1,
+              isEquipped: item.isEquipped ?? false,
+              description: item.description ?? null,
+              itemProperties: item.itemProperties ?? null,
+            },
+          });
+        } catch (err) {
+          console.error("[campaign-new] addItem failed for", item.name, ":", err);
+          const msg = err instanceof Error ? err.message : String(err);
+          toast({ title: "Failed to add starting gear", description: `Item "${item.name}": ${msg}`, variant: "destructive" });
+          return;
+        }
       }
 
       await queryClient.invalidateQueries({ queryKey: getGetCampaignQueryKey(campaign.id) });
       setLocation(`/campaign/${campaign.id}`);
-    } catch {
-      toast({ title: "Failed to create campaign", variant: "destructive" });
+    } catch (err) {
+      console.error("[campaign-new] unexpected error:", err);
+      const msg = err instanceof Error ? err.message : String(err);
+      toast({ title: "Failed to create campaign", description: msg, variant: "destructive" });
     }
   }
 
