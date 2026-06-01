@@ -10,12 +10,13 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Enable SSL when explicitly requested OR when connecting to Supabase
-// (Supabase requires SSL for all connections).
+// Enable SSL when explicitly requested, or when connecting to Supabase
+// (pooler uses *.supabase.com, direct uses *.supabase.co — both require SSL).
 const dbUrl = process.env.DATABASE_URL;
 const needsSsl =
   process.env.DATABASE_SSL === "true" ||
-  dbUrl.includes(".supabase.co") ||
+  dbUrl.includes("supabase.com") ||
+  dbUrl.includes("supabase.co") ||
   dbUrl.includes("sslmode=require");
 
 const ssl = needsSsl ? { rejectUnauthorized: false } : undefined;
