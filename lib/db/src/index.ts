@@ -10,11 +10,17 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Supabase (and most managed Postgres services) require SSL.
-// Set DATABASE_SSL=true in your environment to enable it.
-const ssl = process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined;
+// Enable SSL when explicitly requested OR when connecting to Supabase
+// (Supabase requires SSL for all connections).
+const dbUrl = process.env.DATABASE_URL;
+const needsSsl =
+  process.env.DATABASE_SSL === "true" ||
+  dbUrl.includes(".supabase.co") ||
+  dbUrl.includes("sslmode=require");
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl });
+const ssl = needsSsl ? { rejectUnauthorized: false } : undefined;
+
+export const pool = new Pool({ connectionString: dbUrl, ssl });
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";
