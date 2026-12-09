@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://solospiresadventures.com/sitemap.xml

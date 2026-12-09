@@ -22,15 +22,15 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-5xl mx-auto px-8 py-8 space-y-8">
-        <header className="flex justify-between items-end border-b border-border pb-6">
+      <div className="max-w-5xl mx-auto px-6 sm:px-8 py-8 space-y-8 min-w-0">
+        <header className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 border-b border-border pb-6 min-w-0">
           <div>
             <h1 className="text-4xl font-serif font-bold text-primary mb-2">Grimoire of Adventures</h1>
             <p className="text-muted-foreground italic">
               Welcome back, {user?.firstName || user?.emailAddresses?.[0]?.emailAddress?.split("@")[0] || "Adventurer"}.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <Link href="/campaign/new">
               <Button size="lg" className="gap-2 font-serif tracking-wide bg-primary text-primary-foreground hover:bg-primary/90">
                 <Plus className="w-5 h-5" />
@@ -127,17 +127,17 @@ export function LandingPage() {
   const [, setLocation] = useLocation();
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <div className="flex-1 flex flex-col items-center justify-center px-8 py-16 text-center max-w-4xl mx-auto w-full">
-        <div className="mb-8">
+    <div className="min-h-screen bg-background text-foreground flex flex-col overflow-x-hidden">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 sm:px-8 py-16 text-center max-w-4xl mx-auto w-full min-w-0">
+        <div className="mb-8 w-full min-w-0">
           <img src="/logo.svg" alt="Solo Spire" className="w-24 h-24 mx-auto mb-6 opacity-90" />
           <h1 className="text-5xl md:text-6xl font-serif font-bold text-primary mb-4">Solo Spire</h1>
-          <p className="text-xl text-muted-foreground italic max-w-2xl mx-auto">
+          <p className="text-xl text-muted-foreground italic max-w-2xl mx-auto text-pretty">
             An AI-powered Dungeon Master for your solo D&amp;D 5e adventures. No party required.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 w-full max-w-3xl">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 w-full max-w-3xl min-w-0">
           {[
             { icon: Swords, title: "AI Dungeon Master", desc: "Claude narrates your world, runs combat, and adapts to every choice." },
             { icon: Shield, title: "Full Character Sheet", desc: "Track HP, spells, conditions, inventory, and level-ups automatically." },
@@ -151,11 +151,11 @@ export function LandingPage() {
           ))}
         </div>
 
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row flex-wrap justify-center gap-4 w-full min-w-0">
           <Button
             size="lg"
             onClick={() => setLocation("/sign-up")}
-            className="font-serif tracking-wide bg-primary text-primary-foreground hover:bg-primary/90 px-8"
+            className="font-serif tracking-wide bg-primary text-primary-foreground hover:bg-primary/90 px-8 w-full sm:w-auto"
           >
             Begin Your Legend
           </Button>
@@ -163,7 +163,7 @@ export function LandingPage() {
             size="lg"
             variant="outline"
             onClick={() => setLocation("/sign-in")}
-            className="font-serif border-border text-foreground hover:border-primary hover:text-primary px-8"
+            className="font-serif border-border text-foreground hover:border-primary hover:text-primary px-8 w-full sm:w-auto"
           >
             Sign In
           </Button>
